@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f3efe6;
+  --background-elevated: #fffdf8;
+  --foreground: #1c1914;
+  --muted: #6b6458;
+  --border: #ddd4c4;
+  --accent: #0f6e56;
+  --accent-soft: #d8efe6;
+  --accent-foreground: #f5fff9;
+  --danger: #b42318;
+  --danger-soft: #fde8e6;
+  --success: #0f6e56;
+  --warning: #b54708;
+  --caret: #0f6e56;
+  --keyboard-bg: #e8e0d2;
+  --key-bg: #fffdf8;
+  --key-active: #0f6e56;
+  --key-active-fg: #f5fff9;
+  --shadow: 0 10px 40px rgba(28, 25, 20, 0.08);
+
+  /* Finger palette — distinct & accessible */
+  --finger-lp: #c45c26;
+  --finger-lr: #d4a017;
+  --finger-lm: #2a9d8f;
+  --finger-li: #3a6ea5;
+  --finger-lt: #6b5b95;
+  --finger-rt: #8e6c88;
+  --finger-ri: #4a7c59;
+  --finger-rm: #c76b4a;
+  --finger-rr: #5c7cfa;
+  --finger-rp: #9b59b6;
+}
+
+.dark {
+  --background: #14110e;
+  --background-elevated: #1e1a16;
+  --foreground: #f4efe6;
+  --muted: #a89f90;
+  --border: #3a342c;
+  --accent: #3ecf9a;
+  --accent-soft: #1a3d31;
+  --accent-foreground: #0b1a14;
+  --danger: #f97066;
+  --danger-soft: #3b1714;
+  --success: #3ecf9a;
+  --warning: #fdb022;
+  --caret: #3ecf9a;
+  --keyboard-bg: #1a1612;
+  --key-bg: #26211b;
+  --key-active: #3ecf9a;
+  --key-active-fg: #0b1a14;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  color: var(--foreground);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(15, 110, 86, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(196, 92, 38, 0.1), transparent 50%),
+    var(--background);
+  font-family: var(--font-body), Georgia, serif;
+}
+
+.dark body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(62, 207, 154, 0.08), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(196, 92, 38, 0.08), transparent 50%),
+    var(--background);
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-mono-typing {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-feature-settings: "tnum";
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

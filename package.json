@@ -1,0 +1,13 @@
+{
+  "name": "typing-tutor",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FingerForge touch typing tutor monorepo",
+  "scripts": {
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:api": "apps/api/.venv/Scripts/uvicorn.exe app.main:app --reload --app-dir apps/api --port 8000",
+    "test:web": "npm --prefix apps/web test",
+    "test:api": "apps/api/.venv/Scripts/python.exe -m pytest -q apps/api/tests",
+    "build:web": "npm --prefix apps/web run build"
+  }
+}
