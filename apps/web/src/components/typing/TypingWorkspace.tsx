@@ -188,30 +188,37 @@ export function TypingWorkspace({
               !focused && !started && "opacity-75",
             )}
           >
-            {state?.target.split("").map((char, i) => {
-              const status = state.statuses[i];
-              const isCaret = i === state.caretIndex && !finished;
-              return (
-                <span
-                  key={i}
-                  className={cn(
-                    "relative inline-block min-w-[0.6ch]",
-                    status === "correct" && "text-success",
-                    status === "incorrect" && "rounded-sm bg-danger-soft text-danger",
-                    status === "pending" && "text-foreground/45",
-                    isCaret && "text-foreground",
-                  )}
-                >
-                  {isCaret && (
-                    <span
-                      aria-hidden
-                      className="caret-blink absolute inset-y-0 left-0 w-[2px] rounded-full bg-accent"
-                    />
-                  )}
-                  {char === " " ? "\u00A0" : char}
+            {/* Wrap by word so spaces never start a new line (avoids left indent). */}
+            {state &&
+              groupTypingChars(state.target).map((word) => (
+                <span key={word.start} className="inline-block whitespace-nowrap">
+                  {word.chars.map(({ char, index }) => {
+                    const status = state.statuses[index];
+                    const isCaret = index === state.caretIndex && !finished;
+                    return (
+                      <span
+                        key={index}
+                        className={cn(
+                          "relative inline-block",
+                          char === " " ? "w-[0.65em]" : "min-w-[0.55ch]",
+                          status === "correct" && "text-success",
+                          status === "incorrect" && "rounded-sm bg-danger-soft text-danger",
+                          status === "pending" && "text-foreground/45",
+                          isCaret && "text-foreground",
+                        )}
+                      >
+                        {isCaret && (
+                          <span
+                            aria-hidden
+                            className="caret-blink absolute inset-y-0 left-0 w-[2px] rounded-full bg-accent"
+                          />
+                        )}
+                        {char === " " ? "\u00A0" : char}
+                      </span>
+                    );
+                  })}
                 </span>
-              );
-            })}
+              ))}
           </p>
         </div>
 
@@ -303,4 +310,24 @@ function Metric({ label, value }: { label: string; value: string }) {
       </strong>
     </div>
   );
+}
+
+/** Keep each word + its trailing space together so wraps don't indent the next line. */
+function groupTypingChars(target: string) {
+  const words: Array<{ start: number; chars: Array<{ char: string; index: number }> }> = [];
+  let current: { start: number; chars: Array<{ char: string; index: number }> } | null = null;
+
+  for (let i = 0; i < target.length; i++) {
+    const char = target[i];
+    if (!current) {
+      current = { start: i, chars: [] };
+      words.push(current);
+    }
+    current.chars.push({ char, index: i });
+    if (char === " ") {
+      current = null;
+    }
+  }
+
+  return words;
 }
