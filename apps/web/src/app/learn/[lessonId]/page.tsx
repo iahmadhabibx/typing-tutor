@@ -39,27 +39,33 @@ export default function LessonPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="space-y-2">
-        <p className="text-sm uppercase tracking-widest text-accent">Level {lesson.level}</p>
-        <h1 className="font-display text-4xl text-foreground">{lesson.title}</h1>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+          Level {lesson.level}
+        </p>
+        <h1 className="font-display text-4xl font-bold text-foreground">{lesson.title}</h1>
         <p className="text-muted">{lesson.objective}</p>
         <p className="text-sm text-foreground/80">{lesson.instructions}</p>
-        <p className="text-xs text-muted">
+        <p className="text-xs font-medium text-muted">
           Mastery: {lesson.mastery.minAccuracy}% accuracy · {lesson.mastery.minWpm}+ WPM
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="segmented" role="tablist" aria-label="Exercises">
         {lesson.exercises.map((ex, i) => (
           <button
             key={ex.id}
             type="button"
+            role="tab"
+            aria-selected={i === exerciseIndex}
             onClick={() => {
               setExerciseIndex(i);
               setLastMetrics(null);
             }}
-            className={`rounded-lg px-3 py-1.5 text-sm ${
-              i === exerciseIndex ? "bg-accent text-accent-foreground" : "bg-elevated text-muted"
-            }`}
+            className={
+              i === exerciseIndex
+                ? "segmented-item segmented-item-active"
+                : "segmented-item"
+            }
           >
             {ex.title}
           </button>
@@ -94,8 +100,8 @@ export default function LessonPage() {
       />
 
       {lastMetrics && (
-        <div className="rounded-2xl border border-border bg-elevated p-5 space-y-3">
-          <h2 className="font-display text-2xl">Performance summary</h2>
+        <div className="space-y-3 rounded-xl border border-border-strong bg-elevated p-5 shadow-soft">
+          <h2 className="font-display text-2xl font-bold">Performance summary</h2>
           <p className="text-muted">
             {lastMetrics.netWpm} WPM (net) · {lastMetrics.grossWpm} WPM (gross) ·{" "}
             {lastMetrics.accuracy}% accuracy

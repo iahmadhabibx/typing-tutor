@@ -44,30 +44,46 @@ export default function RegisterPage() {
   return (
     <div className="mx-auto max-w-md">
       <Card>
-        <h1 className="font-display text-3xl">Create account</h1>
+        <h1 className="font-display text-3xl font-bold">Create account</h1>
         <p className="mt-2 text-sm text-muted">Your guest progress will sync after signup.</p>
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          <Input
-            placeholder="Display name"
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-            required
-          />
-          <Input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Input
-            type="password"
-            placeholder="Password (min 8 characters)"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={8}
-            required
-          />
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+              Display name
+            </span>
+            <Input
+              placeholder="How we should call you"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              autoComplete="nickname"
+              required
+            />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">Email</span>
+            <Input
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+              Password
+            </span>
+            <Input
+              type="password"
+              placeholder="At least 8 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              minLength={8}
+              required
+            />
+          </label>
           {error && <p className="text-sm text-danger">{error}</p>}
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Creating…" : "Sign up"}
@@ -75,7 +91,7 @@ export default function RegisterPage() {
         </form>
         <p className="mt-4 text-sm text-muted">
           Already have an account?{" "}
-          <Link href="/login" className="text-accent underline">
+          <Link href="/login" className="font-semibold text-accent hover:underline">
             Log in
           </Link>
         </p>

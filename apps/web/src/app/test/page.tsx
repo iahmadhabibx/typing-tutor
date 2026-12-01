@@ -21,18 +21,20 @@ export default function TestPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="font-display text-4xl">Typing Test</h1>
+        <h1 className="font-display text-4xl font-bold">Typing Test</h1>
         <p className="mt-2 text-muted">
           Measure net WPM and accuracy. Technique still matters — watch the finger hints.
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="segmented" role="tablist" aria-label="Test duration">
         {[30, 60, 120].map((d) => (
-          <Button
+          <button
             key={d}
-            size="sm"
-            variant={duration === d ? "primary" : "secondary"}
+            type="button"
+            role="tab"
+            aria-selected={duration === d}
+            className={duration === d ? "segmented-item segmented-item-active" : "segmented-item"}
             onClick={() => {
               setDuration(d);
               setResult(null);
@@ -40,7 +42,7 @@ export default function TestPage() {
             }}
           >
             {d}s
-          </Button>
+          </button>
         ))}
       </div>
 
@@ -65,8 +67,8 @@ export default function TestPage() {
       />
 
       {result && (
-        <div className="rounded-2xl border border-border bg-elevated p-5">
-          <h2 className="font-display text-2xl">Results</h2>
+        <div className="rounded-xl border border-border-strong bg-elevated p-5 shadow-soft">
+          <h2 className="font-display text-2xl font-bold">Results</h2>
           <p className="mt-2 text-lg text-foreground">
             {result.netWpm} net WPM · {result.grossWpm} gross WPM · {result.accuracy}% accuracy
           </p>

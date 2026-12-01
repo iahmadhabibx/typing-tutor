@@ -44,7 +44,7 @@ export default function AchievementsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-4xl">Achievements</h1>
+        <h1 className="font-display text-4xl font-bold">Achievements</h1>
         <p className="mt-2 text-muted">
           {getAccessToken()
             ? `${earned.length} unlocked · ${xp} XP`
@@ -64,12 +64,16 @@ export default function AchievementsPage() {
           return (
             <Card
               key={id}
-              className={unlocked ? "border-accent/40" : "opacity-70"}
+              className={unlocked ? "border-accent/50" : "opacity-60"}
             >
-              <p className="text-xs uppercase tracking-wide text-muted">
+              <p
+                className={`text-[10px] font-bold uppercase tracking-wider ${
+                  unlocked ? "text-accent" : "text-muted"
+                }`}
+              >
                 {unlocked ? "Unlocked" : "Locked"}
               </p>
-              <h2 className="mt-1 font-display text-xl">{meta.title}</h2>
+              <h2 className="mt-1 font-display text-xl font-bold">{meta.title}</h2>
               <p className="mt-2 text-sm text-muted">{meta.description}</p>
             </Card>
           );

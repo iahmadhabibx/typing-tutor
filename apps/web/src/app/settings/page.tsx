@@ -37,10 +37,10 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <h1 className="font-display text-4xl">Settings</h1>
+      <h1 className="font-display text-4xl font-bold">Settings</h1>
 
       <Card className="space-y-4">
-        <h2 className="font-display text-xl">Appearance</h2>
+        <h2 className="font-display text-xl font-bold">Appearance</h2>
         <div className="flex gap-2">
           <Button
             variant={theme === "light" ? "primary" : "secondary"}
@@ -58,24 +58,26 @@ export default function SettingsPage() {
       </Card>
 
       <Card className="space-y-4">
-        <h2 className="font-display text-xl">Practice preferences</h2>
-        <label className="flex items-center justify-between gap-4 text-sm">
+        <h2 className="font-display text-xl font-bold">Practice preferences</h2>
+        <label className="flex items-center justify-between gap-4 text-sm font-medium">
           Show finger hints
           <input
             type="checkbox"
+            className="h-4 w-4 accent-[var(--accent)]"
             checked={prefs.show_finger_hints}
             onChange={(e) => setPrefs((p) => ({ ...p, show_finger_hints: e.target.checked }))}
           />
         </label>
-        <label className="flex items-center justify-between gap-4 text-sm">
+        <label className="flex items-center justify-between gap-4 text-sm font-medium">
           Allow backspace
           <input
             type="checkbox"
+            className="h-4 w-4 accent-[var(--accent)]"
             checked={prefs.allow_backspace}
             onChange={(e) => setPrefs((p) => ({ ...p, allow_backspace: e.target.checked }))}
           />
         </label>
-        <label className="flex items-center justify-between gap-4 text-sm">
+        <label className="flex items-center justify-between gap-4 text-sm font-medium">
           Daily goal (minutes)
           <input
             type="number"
@@ -85,7 +87,7 @@ export default function SettingsPage() {
             onChange={(e) =>
               setPrefs((p) => ({ ...p, daily_goal_minutes: Number(e.target.value) }))
             }
-            className="w-20 rounded border border-border bg-background px-2 py-1"
+            className="h-9 w-20 rounded-lg border border-border-strong bg-background px-2 text-sm outline-none focus-visible:border-accent focus-visible:shadow-ring"
           />
         </label>
         {user && (
@@ -103,7 +105,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card>
-        <h2 className="font-display text-xl">Account</h2>
+        <h2 className="font-display text-xl font-bold">Account</h2>
         <p className="mt-2 text-muted">
           {user ? `${user.display_name} · ${user.email}` : "Browsing as guest — progress is local."}
         </p>

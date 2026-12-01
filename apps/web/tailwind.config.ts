@@ -15,6 +15,7 @@ export default {
         foreground: "var(--foreground)",
         muted: "var(--muted)",
         border: "var(--border)",
+        "border-strong": "var(--border-strong)",
         accent: "var(--accent)",
         "accent-soft": "var(--accent-soft)",
         "accent-foreground": "var(--accent-foreground)",
@@ -25,11 +26,15 @@ export default {
       },
       boxShadow: {
         soft: "var(--shadow)",
+        ring: "var(--ring)",
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "serif"],
-        body: ["var(--font-body)", "Georgia", "serif"],
+        display: ["var(--font-display)", "Segoe UI", "sans-serif"],
+        body: ["var(--font-body)", "Segoe UI", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+      },
+      transitionTimingFunction: {
+        snappy: "cubic-bezier(0.2, 0.8, 0.2, 1)",
       },
     },
   },

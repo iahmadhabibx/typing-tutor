@@ -35,7 +35,7 @@ export function VirtualKeyboard({
   return (
     <div className={cn("w-full select-none", className)} aria-hidden={!activeChar}>
       <div
-        className="rounded-2xl p-3 md:p-4"
+        className="rounded-xl border border-border p-2.5 md:p-3.5"
         style={{ background: "var(--keyboard-bg)" }}
       >
         <div className="mx-auto flex max-w-4xl flex-col gap-1.5">
@@ -56,11 +56,13 @@ export function VirtualKeyboard({
                     key={key.id}
                     title={`${key.label || "Space"} — ${FINGER_LABELS[key.finger]}`}
                     className={cn(
-                      "relative flex h-10 items-center justify-center rounded-md border text-[11px] font-medium transition-all md:h-12 md:text-xs",
+                      "relative flex h-10 items-center justify-center rounded-md border text-[11px] font-semibold transition-all duration-100 md:h-12 md:text-xs",
                       isActive || isPressed
-                        ? "scale-[0.97] border-transparent shadow-inner"
-                        : "border-border/60",
-                      key.home && emphasizeHomeRow ? "ring-1 ring-accent/40" : "",
+                        ? "translate-y-px scale-[0.98] border-transparent"
+                        : "border-border/70",
+                      key.home && emphasizeHomeRow && !isActive && !isPressed
+                        ? "ring-1 ring-accent/45"
+                        : "",
                     )}
                     style={{
                       width: `${width * 2.35}rem`,
@@ -74,12 +76,12 @@ export function VirtualKeyboard({
                           : "var(--foreground)",
                       boxShadow: showFingerColors
                         ? `inset 0 -3px 0 ${fingerColor}`
-                        : undefined,
+                        : "inset 0 -2px 0 rgba(16,21,28,0.08)",
                     }}
                   >
                     <span className="flex flex-col items-center leading-tight">
                       {key.shiftLabel && (
-                        <span className="text-[9px] opacity-60">{key.shiftLabel}</span>
+                        <span className="text-[9px] opacity-55">{key.shiftLabel}</span>
                       )}
                       <span>{key.id === "space" ? "Space" : key.label}</span>
                     </span>
@@ -92,7 +94,10 @@ export function VirtualKeyboard({
         {activeFinger && (
           <p className="mt-3 text-center text-sm text-muted">
             Use your{" "}
-            <span className="font-medium text-foreground" style={{ color: FINGER_COLOR_VARS[activeFinger] }}>
+            <span
+              className="font-semibold"
+              style={{ color: FINGER_COLOR_VARS[activeFinger] }}
+            >
               {FINGER_LABELS[activeFinger]}
             </span>
             {needShift ? " with Shift" : ""} for{" "}
@@ -124,10 +129,10 @@ export function FingerLegend() {
       {fingers.map((f) => (
         <span
           key={f}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-1 text-xs text-muted"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-muted"
         >
           <span
-            className="h-2.5 w-2.5 rounded-full"
+            className="h-2.5 w-2.5 rounded-sm"
             style={{ background: FINGER_COLOR_VARS[f] }}
           />
           {FINGER_LABELS[f]}

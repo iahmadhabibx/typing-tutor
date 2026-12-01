@@ -16,6 +16,7 @@ interface TypingWorkspaceProps {
   }) => void;
   showKeyboard?: boolean;
   className?: string;
+  autoFocus?: boolean;
 }
 
 export function TypingWorkspace({
@@ -23,12 +24,14 @@ export function TypingWorkspace({
   onComplete,
   showKeyboard = true,
   className,
+  autoFocus = true,
 }: TypingWorkspaceProps) {
   const engineRef = useRef<TypingEngine | null>(null);
   const onCompleteRef = useRef(onComplete);
   const [state, setState] = useState<EngineState | null>(null);
   const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
+  const [started, setStarted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,6 +42,7 @@ export function TypingWorkspace({
     const engine = new TypingEngine(config);
     engineRef.current = engine;
     setState(engine.getState());
+    setStarted(false);
 
     const unsub = engine.subscribe((event) => {
       if (event.type === "finished") {
@@ -53,6 +57,7 @@ export function TypingWorkspace({
         event.type === "backspace"
       ) {
         setState(engine.getState());
+        if (event.type !== "metricsUpdated") setStarted(true);
       }
     });
 
@@ -66,14 +71,26 @@ export function TypingWorkspace({
   }, [config.target, config.mode, config.allowBackspace, config.timeLimitSec]);
 
   useEffect(() => {
+    if (!autoFocus) return;
+    const id = window.setTimeout(() => containerRef.current?.focus(), 40);
+    return () => window.clearTimeout(id);
+  }, [autoFocus, config.target, config.mode, config.timeLimitSec]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!focused) return;
+      if (!focused) {
+        if (e.key.length === 1 || e.key === "Backspace" || e.key === "Tab") {
+          containerRef.current?.focus();
+        }
+        return;
+      }
       const consumed = engineRef.current?.handleKeyDown(e);
       if (consumed) {
+        setStarted(true);
         const id =
           e.key === " " ? "space" : e.key === "Backspace" ? "backspace" : charToKeyId(e.key);
         setPressedKeyId(id);
-        window.setTimeout(() => setPressedKeyId(null), 80);
+        window.setTimeout(() => setPressedKeyId(null), 90);
       }
     };
     const prevent = (e: KeyboardEvent) => {
@@ -96,25 +113,42 @@ export function TypingWorkspace({
   const restart = () => {
     engineRef.current?.reset();
     setState(engineRef.current?.getState() ?? null);
+    setStarted(false);
     containerRef.current?.focus();
   };
 
+  const elapsedSec = Math.floor((state?.metrics.elapsedMs ?? 0) / 1000);
+  const showIdleHint = focused && !started && !state?.metrics.finished;
+  const showRefocus = !focused && started && !state?.metrics.finished;
+
   return (
-    <div className={cn("space-y-6", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
-        <div className="flex gap-4 font-mono-typing">
-          <span>
-            WPM <strong className="text-foreground">{state?.metrics.netWpm ?? 0}</strong>
-          </span>
-          <span>
-            Acc <strong className="text-foreground">{state?.metrics.accuracy ?? 100}%</strong>
-          </span>
-          <span>
-            Time{" "}
-            <strong className="text-foreground">
-              {Math.floor((state?.metrics.elapsedMs ?? 0) / 1000)}s
+    <div className={cn("space-y-5", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          <div className="metric-chip">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+              WPM
+            </span>
+            <strong className="font-mono-typing text-lg leading-none text-foreground">
+              {state?.metrics.netWpm ?? 0}
             </strong>
-          </span>
+          </div>
+          <div className="metric-chip">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+              Acc
+            </span>
+            <strong className="font-mono-typing text-lg leading-none text-foreground">
+              {state?.metrics.accuracy ?? 100}%
+            </strong>
+          </div>
+          <div className="metric-chip">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+              Time
+            </span>
+            <strong className="font-mono-typing text-lg leading-none text-foreground">
+              {elapsedSec}s
+            </strong>
+          </div>
         </div>
         <Button variant="secondary" size="sm" onClick={restart}>
           Restart
@@ -129,28 +163,56 @@ export function TypingWorkspace({
         aria-multiline="true"
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
+        onClick={() => containerRef.current?.focus()}
         className={cn(
-          "rounded-2xl border bg-elevated p-6 outline-none transition md:p-8",
-          focused ? "border-accent shadow-soft" : "border-border",
+          "relative cursor-text rounded-xl border bg-elevated p-5 outline-none transition-shadow duration-150 md:p-7",
+          focused ? "border-accent shadow-ring" : "border-border-strong shadow-soft",
+          !focused && !started && "typing-idle-pulse",
         )}
       >
-        {!focused && (
-          <p className="mb-3 text-center text-sm text-accent">Click here and start typing</p>
+        {(showIdleHint || showRefocus || !focused) && !state?.metrics.finished && (
+          <div
+            className={cn(
+              "pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center px-4 pt-3",
+              started && focused && "hidden",
+            )}
+          >
+            <span className="rounded-full border border-border bg-background/95 px-3 py-1 text-xs font-semibold text-muted shadow-soft backdrop-blur">
+              {showRefocus
+                ? "Click or press a key to continue"
+                : focused
+                  ? "Start typing"
+                  : "Click here, then start typing"}
+            </span>
+          </div>
         )}
-        <p className="font-mono-typing text-xl leading-relaxed tracking-wide md:text-2xl">
+
+        <p
+          className={cn(
+            "font-mono-typing text-[1.2rem] leading-[1.85] tracking-wide md:text-[1.45rem]",
+            !focused && !started && "opacity-70",
+          )}
+        >
           {state?.target.split("").map((char, i) => {
             const status = state.statuses[i];
-            const isCaret = i === state.caretIndex;
+            const isCaret = i === state.caretIndex && !state.metrics.finished;
             return (
               <span
                 key={i}
                 className={cn(
+                  "relative inline-block min-w-[0.55ch]",
                   status === "correct" && "text-success",
-                  status === "incorrect" && "bg-danger-soft text-danger",
+                  status === "incorrect" && "rounded-sm bg-danger-soft text-danger",
                   status === "pending" && "text-muted",
-                  isCaret && "border-b-2 border-accent text-foreground",
+                  isCaret && "text-foreground",
                 )}
               >
+                {isCaret && (
+                  <span
+                    aria-hidden
+                    className="caret-blink absolute inset-y-0 left-0 w-[2px] rounded-full bg-accent"
+                  />
+                )}
                 {char === " " ? "\u00A0" : char}
               </span>
             );
@@ -159,7 +221,7 @@ export function TypingWorkspace({
       </div>
 
       <p className="text-center text-sm text-muted md:hidden">
-        For the best experience, use a physical keyboard on a larger screen.
+        Use a physical keyboard for the best experience.
       </p>
 
       {showKeyboard && (
@@ -172,12 +234,24 @@ export function TypingWorkspace({
       )}
 
       {state?.metrics.finished && (
-        <div className="rounded-2xl border border-accent/30 bg-accent-soft p-5 text-center">
-          <h3 className="font-display text-2xl text-foreground">Exercise complete</h3>
-          <p className="mt-2 text-muted">
-            {state.metrics.netWpm} WPM · {state.metrics.accuracy}% accuracy ·{" "}
-            {state.metrics.correctAttempts} correct / {state.metrics.incorrectAttempts} incorrect
+        <div className="rounded-xl border border-accent/40 bg-accent-soft p-5 text-center md:p-6">
+          <h3 className="font-display text-2xl font-bold text-foreground">Exercise complete</h3>
+          <p className="mt-2 text-sm text-muted md:text-base">
+            <span className="font-mono-typing font-semibold text-foreground">
+              {state.metrics.netWpm}
+            </span>{" "}
+            WPM ·{" "}
+            <span className="font-mono-typing font-semibold text-foreground">
+              {state.metrics.accuracy}%
+            </span>{" "}
+            accuracy · {state.metrics.correctAttempts} correct /{" "}
+            {state.metrics.incorrectAttempts} incorrect
           </p>
+          <div className="mt-4 flex justify-center">
+            <Button variant="secondary" size="sm" onClick={restart}>
+              Try again
+            </Button>
+          </div>
         </div>
       )}
     </div>

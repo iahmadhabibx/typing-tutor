@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { TypingWorkspace } from "@/components/typing/TypingWorkspace";
-import { Button } from "@/components/ui/Button";
 import type { ExerciseMode } from "@/engine/types";
 import { persistAttempt } from "@/progress/mastery";
 
@@ -48,31 +47,39 @@ export default function PracticePage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="font-display text-4xl">Practice</h1>
+        <h1 className="font-display text-4xl font-bold">Practice</h1>
         <p className="mt-2 text-muted">Free practice modes with full finger guidance.</p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="segmented" role="tablist" aria-label="Practice mode">
         {Object.entries(PRESETS).map(([key, value]) => (
-          <Button
+          <button
             key={key}
-            size="sm"
-            variant={!useCustom && preset === key ? "primary" : "secondary"}
+            type="button"
+            role="tab"
+            aria-selected={!useCustom && preset === key}
+            className={
+              !useCustom && preset === key
+                ? "segmented-item segmented-item-active"
+                : "segmented-item"
+            }
             onClick={() => {
               setPreset(key);
               setUseCustom(false);
             }}
           >
             {value.label}
-          </Button>
+          </button>
         ))}
-        <Button
-          size="sm"
-          variant={useCustom ? "primary" : "secondary"}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={useCustom}
+          className={useCustom ? "segmented-item segmented-item-active" : "segmented-item"}
           onClick={() => setUseCustom(true)}
         >
           Custom text
-        </Button>
+        </button>
       </div>
 
       {useCustom && (
@@ -80,7 +87,7 @@ export default function PracticePage() {
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
           placeholder="Paste or write your own practice text…"
-          className="min-h-28 w-full rounded-xl border border-border bg-elevated p-3 text-foreground"
+          className="min-h-28 w-full rounded-xl border border-border-strong bg-elevated p-3 text-sm text-foreground outline-none transition focus-visible:border-accent focus-visible:shadow-ring"
         />
       )}
 

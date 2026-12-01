@@ -30,7 +30,7 @@ export default function OnboardingPage() {
   if (showAssessment) {
     return (
       <div className="mx-auto max-w-3xl space-y-6">
-        <h1 className="font-display text-3xl">Optional assessment</h1>
+        <h1 className="font-display text-3xl font-bold">Optional assessment</h1>
         <p className="text-muted">
           Type the passage below. We will estimate your starting level. Beginners can skip this
           entirely.
@@ -76,7 +76,7 @@ export default function OnboardingPage() {
         <p className="text-sm font-semibold uppercase tracking-widest text-accent">
           Step {step + 1} of {steps.length}
         </p>
-        <h1 className="font-display text-4xl text-foreground">{current.title}</h1>
+        <h1 className="font-display text-4xl font-bold text-foreground">{current.title}</h1>
         <p className="text-lg text-muted">{current.body}</p>
         <div className="flex flex-wrap gap-3">
           {step < steps.length - 1 ? (

@@ -3,57 +3,61 @@
 @tailwind utilities;
 
 :root {
-  --background: #f3efe6;
-  --background-elevated: #fffdf8;
-  --foreground: #1c1914;
-  --muted: #6b6458;
-  --border: #ddd4c4;
-  --accent: #0f6e56;
-  --accent-soft: #d8efe6;
-  --accent-foreground: #f5fff9;
-  --danger: #b42318;
+  --background: #e8edf2;
+  --background-elevated: #f7f9fb;
+  --foreground: #10151c;
+  --muted: #5a6573;
+  --border: #c5ced9;
+  --border-strong: #9aa8b8;
+  --accent: #e04e16;
+  --accent-soft: #ffe0d2;
+  --accent-foreground: #fff8f4;
+  --danger: #c42828;
   --danger-soft: #fde8e6;
-  --success: #0f6e56;
+  --success: #0f7a55;
   --warning: #b54708;
-  --caret: #0f6e56;
-  --keyboard-bg: #e8e0d2;
-  --key-bg: #fffdf8;
-  --key-active: #0f6e56;
-  --key-active-fg: #f5fff9;
-  --shadow: 0 10px 40px rgba(28, 25, 20, 0.08);
+  --caret: #e04e16;
+  --keyboard-bg: #d5dde6;
+  --key-bg: #f7f9fb;
+  --key-active: #e04e16;
+  --key-active-fg: #fff8f4;
+  --shadow: 0 1px 0 rgba(16, 21, 28, 0.04), 0 8px 24px rgba(16, 21, 28, 0.08);
+  --ring: 0 0 0 3px rgba(224, 78, 22, 0.28);
 
   /* Finger palette — distinct & accessible */
   --finger-lp: #c45c26;
-  --finger-lr: #d4a017;
-  --finger-lm: #2a9d8f;
-  --finger-li: #3a6ea5;
+  --finger-lr: #c49a1a;
+  --finger-lm: #1f8f82;
+  --finger-li: #2f6aa0;
   --finger-lt: #6b5b95;
   --finger-rt: #8e6c88;
-  --finger-ri: #4a7c59;
+  --finger-ri: #3f7a4d;
   --finger-rm: #c76b4a;
-  --finger-rr: #5c7cfa;
-  --finger-rp: #9b59b6;
+  --finger-rr: #4f6fd6;
+  --finger-rp: #8e4fb0;
 }
 
 .dark {
-  --background: #14110e;
-  --background-elevated: #1e1a16;
-  --foreground: #f4efe6;
-  --muted: #a89f90;
-  --border: #3a342c;
-  --accent: #3ecf9a;
-  --accent-soft: #1a3d31;
-  --accent-foreground: #0b1a14;
-  --danger: #f97066;
+  --background: #0c1016;
+  --background-elevated: #161c25;
+  --foreground: #e8eef5;
+  --muted: #93a0b0;
+  --border: #2a3442;
+  --border-strong: #3d4b5c;
+  --accent: #ff6a2b;
+  --accent-soft: #3a1d12;
+  --accent-foreground: #140a06;
+  --danger: #ff6b6b;
   --danger-soft: #3b1714;
-  --success: #3ecf9a;
+  --success: #2dd4a0;
   --warning: #fdb022;
-  --caret: #3ecf9a;
-  --keyboard-bg: #1a1612;
-  --key-bg: #26211b;
-  --key-active: #3ecf9a;
-  --key-active-fg: #0b1a14;
-  --shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  --caret: #ff6a2b;
+  --keyboard-bg: #11171f;
+  --key-bg: #1c2430;
+  --key-active: #ff6a2b;
+  --key-active-fg: #140a06;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 32px rgba(0, 0, 0, 0.45);
+  --ring: 0 0 0 3px rgba(255, 106, 43, 0.35);
 }
 
 html,
@@ -64,30 +68,91 @@ body {
 body {
   color: var(--foreground);
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(15, 110, 86, 0.12), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgba(196, 92, 38, 0.1), transparent 50%),
-    var(--background);
-  font-family: var(--font-body), Georgia, serif;
+    radial-gradient(900px 480px at 0% -5%, rgba(224, 78, 22, 0.12), transparent 55%),
+    radial-gradient(700px 420px at 100% 0%, rgba(47, 106, 160, 0.1), transparent 50%),
+    linear-gradient(180deg, #edf1f5 0%, var(--background) 38%, var(--background) 100%);
+  font-family: var(--font-body), "Segoe UI", sans-serif;
+  letter-spacing: -0.011em;
 }
 
 .dark body {
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(62, 207, 154, 0.08), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgba(196, 92, 38, 0.08), transparent 50%),
-    var(--background);
+    radial-gradient(900px 480px at 0% -5%, rgba(255, 106, 43, 0.1), transparent 55%),
+    radial-gradient(700px 420px at 100% 0%, rgba(47, 106, 160, 0.12), transparent 50%),
+    linear-gradient(180deg, #10161f 0%, var(--background) 40%, var(--background) 100%);
 }
 
 .font-display {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), "Segoe UI", sans-serif;
+  letter-spacing: -0.04em;
 }
 
 .font-mono-typing {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-feature-settings: "tnum";
+  font-feature-settings: "tnum", "ss01";
+  font-variant-ligatures: none;
+}
+
+@layer components {
+  .surface {
+    @apply rounded-xl border border-border bg-elevated shadow-soft;
+  }
+
+  .metric-chip {
+    @apply inline-flex min-w-[4.5rem] flex-col rounded-lg border border-border bg-elevated px-3 py-2;
+  }
+
+  .segmented {
+    @apply inline-flex flex-wrap gap-1 rounded-xl border border-border bg-elevated p-1;
+  }
+
+  .segmented-item {
+    @apply rounded-lg px-3 py-1.5 text-sm font-medium text-muted transition hover:text-foreground;
+  }
+
+  .segmented-item-active {
+    @apply bg-accent text-accent-foreground shadow-sm;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes focus-pulse {
+  0%,
+  100% {
+    box-shadow: var(--shadow);
+  }
+  50% {
+    box-shadow: var(--ring), var(--shadow);
+  }
+}
+
+.caret-blink {
+  animation: caret-blink 1.05s steps(1, end) infinite;
+}
+
+.typing-idle-pulse {
+  animation: focus-pulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret-blink,
+  .typing-idle-pulse {
+    animation: none;
   }
 }

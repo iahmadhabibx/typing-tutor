@@ -75,38 +75,42 @@ export default function ProgressPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl">Progress</h1>
+          <h1 className="font-display text-4xl font-bold">Progress</h1>
           <p className="mt-2 text-muted">Your learning dashboard.</p>
         </div>
         <Link href={`/learn/${recommended}`}>
-          <Button size="lg">Continue Learning{lesson ? `: ${lesson.title}` : ""}</Button>
+          <Button size="lg">Continue{lesson ? `: ${lesson.title}` : ""}</Button>
         </Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <p className="text-sm text-muted">Average WPM</p>
-          <p className="font-display text-3xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">Average WPM</p>
+          <p className="mt-1 font-display text-3xl font-bold">
             {data?.stats?.average_wpm ?? guestSummary?.wpm ?? 0}
           </p>
         </Card>
         <Card>
-          <p className="text-sm text-muted">Average accuracy</p>
-          <p className="font-display text-3xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            Average accuracy
+          </p>
+          <p className="mt-1 font-display text-3xl font-bold">
             {data?.stats?.average_accuracy ?? guestSummary?.accuracy ?? 0}%
           </p>
         </Card>
         <Card>
-          <p className="text-sm text-muted">Lessons completed</p>
-          <p className="font-display text-3xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            Lessons completed
+          </p>
+          <p className="mt-1 font-display text-3xl font-bold">
             {data?.progress?.lessons.filter((l) => l.status === "completed").length ??
               guestSummary?.completed ??
               0}
           </p>
         </Card>
         <Card>
-          <p className="text-sm text-muted">Practice time</p>
-          <p className="font-display text-3xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">Practice time</p>
+          <p className="mt-1 font-display text-3xl font-bold">
             {Math.round(
               (data?.stats?.total_practice_ms ?? guestSummary?.practiceMs ?? 0) / 60000,
             )}
@@ -117,7 +121,7 @@ export default function ProgressPage() {
 
       {(data?.streak || !getAccessToken()) && (
         <Card>
-          <h2 className="font-display text-xl">Streak & XP</h2>
+          <h2 className="font-display text-xl font-bold">Streak & XP</h2>
           <p className="mt-2 text-muted">
             {data?.streak
               ? `${data.streak.current_streak} day streak · best ${data.streak.longest_streak} · ${data.streak.xp_total} XP`
@@ -128,7 +132,7 @@ export default function ProgressPage() {
 
       {data?.stats?.weak_keys && data.stats.weak_keys.length > 0 && (
         <Card>
-          <h2 className="font-display text-xl">Weak keys</h2>
+          <h2 className="font-display text-xl font-bold">Weak keys</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {data.stats.weak_keys.map((k) => (
               <span

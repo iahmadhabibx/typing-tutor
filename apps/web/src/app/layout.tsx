@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
-import { Fraunces, Source_Sans_3, JetBrains_Mono } from "next/font/google";
+import { Syne, Manrope, IBM_Plex_Mono } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { AppProviders } from "@/components/providers/AppProviders";
 import "./globals.css";
 
-const display = Fraunces({
+const display = Syne({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
 });
 
-const body = Source_Sans_3({
+const body = Manrope({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-const mono = JetBrains_Mono({
+const mono = IBM_Plex_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
@@ -34,7 +34,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${display.variable} ${body.variable} ${mono.variable} antialiased`}>
         <AppProviders>
           <Navbar />
-          <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-6xl px-4 py-8">{children}</main>
+          <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-6xl px-4 py-7 md:py-10">
+            {children}
+          </main>
         </AppProviders>
       </body>
     </html>

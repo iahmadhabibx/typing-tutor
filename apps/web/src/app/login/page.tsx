@@ -33,22 +33,32 @@ export default function LoginPage() {
   return (
     <div className="mx-auto max-w-md">
       <Card>
-        <h1 className="font-display text-3xl">Log in</h1>
+        <h1 className="font-display text-3xl font-bold">Log in</h1>
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          <Input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">Email</span>
+            <Input
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+              Password
+            </span>
+            <Input
+              type="password"
+              placeholder="Your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </label>
           {error && <p className="text-sm text-danger">{error}</p>}
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Signing in…" : "Log in"}
@@ -56,7 +66,7 @@ export default function LoginPage() {
         </form>
         <p className="mt-4 text-sm text-muted">
           No account?{" "}
-          <Link href="/register" className="text-accent underline">
+          <Link href="/register" className="font-semibold text-accent hover:underline">
             Sign up
           </Link>
         </p>
