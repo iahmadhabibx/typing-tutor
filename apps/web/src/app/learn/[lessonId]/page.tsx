@@ -28,7 +28,7 @@ export default function LessonPage() {
   if (!lesson || !exercise) {
     return (
       <div className="space-y-4">
-        <h1 className="font-display text-3xl">Lesson not found</h1>
+        <h1 className="font-display text-3xl font-bold">Lesson not found</h1>
         <Link href="/learn">
           <Button>Back to curriculum</Button>
         </Link>
@@ -36,40 +36,49 @@ export default function LessonPage() {
     );
   }
 
+  const nextId = getNextLessonId(lesson.id);
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-          Level {lesson.level}
-        </p>
-        <h1 className="font-display text-4xl font-bold text-foreground">{lesson.title}</h1>
-        <p className="text-muted">{lesson.objective}</p>
-        <p className="text-sm text-foreground/80">{lesson.instructions}</p>
+    <div className="mx-auto max-w-7xl space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0 max-w-3xl space-y-1">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+            Level {lesson.level}
+          </p>
+          <h1 className="font-display text-2xl font-bold text-foreground md:text-3xl">
+            {lesson.title}
+          </h1>
+          <p className="text-sm text-muted md:text-base">{lesson.objective}</p>
+        </div>
         <p className="text-xs font-medium text-muted">
-          Mastery: {lesson.mastery.minAccuracy}% accuracy · {lesson.mastery.minWpm}+ WPM
+          Mastery {lesson.mastery.minAccuracy}% · {lesson.mastery.minWpm}+ WPM
         </p>
       </div>
 
-      <div className="segmented" role="tablist" aria-label="Exercises">
-        {lesson.exercises.map((ex, i) => (
-          <button
-            key={ex.id}
-            type="button"
-            role="tab"
-            aria-selected={i === exerciseIndex}
-            onClick={() => {
-              setExerciseIndex(i);
-              setLastMetrics(null);
-            }}
-            className={
-              i === exerciseIndex
-                ? "segmented-item segmented-item-active"
-                : "segmented-item"
-            }
-          >
-            {ex.title}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="segmented" role="tablist" aria-label="Exercises">
+          {lesson.exercises.map((ex, i) => (
+            <button
+              key={ex.id}
+              type="button"
+              role="tab"
+              aria-selected={i === exerciseIndex}
+              onClick={() => {
+                setExerciseIndex(i);
+                setLastMetrics(null);
+                setMastered(false);
+              }}
+              className={
+                i === exerciseIndex
+                  ? "segmented-item segmented-item-active"
+                  : "segmented-item"
+              }
+            >
+              {ex.title}
+            </button>
+          ))}
+        </div>
+        <p className="hidden text-sm text-muted lg:block">{lesson.instructions}</p>
       </div>
 
       <TypingWorkspace
@@ -97,33 +106,58 @@ export default function LessonPage() {
             setSaving(false);
           }
         }}
+        resultsPanel={
+          lastMetrics ? (
+            <div className="space-y-3 border-t border-border/60 pt-3">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+                  Performance
+                </p>
+                <p className="font-mono-typing text-sm text-foreground">
+                  {lastMetrics.netWpm} net · {lastMetrics.grossWpm} gross
+                </p>
+                <p className={`text-sm ${mastered ? "text-success" : "text-warning"}`}>
+                  {mastered
+                    ? "Mastery met — next lesson unlocked."
+                    : "Keep going for mastery."}
+                </p>
+                {saving && <p className="text-xs text-muted">Saving…</p>}
+              </div>
+              <div className="flex flex-col gap-2">
+                {mastered && nextId && (
+                  <Button
+                    size="sm"
+                    className="w-full"
+                    onClick={() => router.push(`/learn/${nextId}`)}
+                  >
+                    Next lesson
+                  </Button>
+                )}
+                <Link href="/learn" className="w-full">
+                  <Button variant="secondary" size="sm" className="w-full">
+                    Curriculum
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+                Goal
+              </p>
+              <p className="text-sm text-muted">
+                Hit {lesson.mastery.minAccuracy}% accuracy and {lesson.mastery.minWpm}+ WPM to
+                unlock the next lesson.
+              </p>
+              <Link href="/learn" className="inline-block">
+                <Button variant="ghost" size="sm">
+                  Back to curriculum
+                </Button>
+              </Link>
+            </div>
+          )
+        }
       />
-
-      {lastMetrics && (
-        <div className="space-y-3 rounded-xl border border-border-strong bg-elevated p-5 shadow-soft">
-          <h2 className="font-display text-2xl font-bold">Performance summary</h2>
-          <p className="text-muted">
-            {lastMetrics.netWpm} WPM (net) · {lastMetrics.grossWpm} WPM (gross) ·{" "}
-            {lastMetrics.accuracy}% accuracy
-          </p>
-          <p className={mastered ? "text-success" : "text-warning"}>
-            {mastered
-              ? "Mastery criteria met — next lesson unlocked."
-              : "Keep practicing for mastery. Focus on accuracy and correct fingers."}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            {mastered && getNextLessonId(lesson.id) && (
-              <Button onClick={() => router.push(`/learn/${getNextLessonId(lesson.id)}`)}>
-                Next lesson
-              </Button>
-            )}
-            <Link href="/learn">
-              <Button variant="secondary">Curriculum</Button>
-            </Link>
-            {saving && <span className="text-sm text-muted">Saving progress…</span>}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

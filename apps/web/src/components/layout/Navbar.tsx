@@ -24,10 +24,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
         <Link
           href="/"
-          className="font-display text-lg font-bold tracking-tight text-foreground transition hover:text-accent md:text-xl"
+          className="font-display text-lg font-bold text-foreground transition hover:text-accent md:text-xl"
         >
           Finger<span className="text-accent">Forge</span>
         </Link>

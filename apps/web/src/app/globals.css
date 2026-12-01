@@ -6,7 +6,7 @@
   --background: #e8edf2;
   --background-elevated: #f7f9fb;
   --foreground: #10151c;
-  --muted: #5a6573;
+  --muted: #4b5563;
   --border: #c5ced9;
   --border-strong: #9aa8b8;
   --accent: #e04e16;
@@ -41,7 +41,7 @@
   --background: #0c1016;
   --background-elevated: #161c25;
   --foreground: #e8eef5;
-  --muted: #93a0b0;
+  --muted: #a8b4c4;
   --border: #2a3442;
   --border-strong: #3d4b5c;
   --accent: #ff6a2b;
@@ -72,7 +72,9 @@ body {
     radial-gradient(700px 420px at 100% 0%, rgba(47, 106, 160, 0.1), transparent 50%),
     linear-gradient(180deg, #edf1f5 0%, var(--background) 38%, var(--background) 100%);
   font-family: var(--font-body), "Segoe UI", sans-serif;
-  letter-spacing: -0.011em;
+  letter-spacing: 0.01em;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
 }
 
 .dark body {
@@ -84,13 +86,16 @@ body {
 
 .font-display {
   font-family: var(--font-display), "Segoe UI", sans-serif;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
 .font-mono-typing {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-feature-settings: "tnum", "ss01";
+  font-feature-settings: "tnum";
   font-variant-ligatures: none;
+  letter-spacing: 0.04em;
+  font-weight: 500;
 }
 
 @layer components {
@@ -99,7 +104,7 @@ body {
   }
 
   .metric-chip {
-    @apply inline-flex min-w-[4.5rem] flex-col rounded-lg border border-border bg-elevated px-3 py-2;
+    @apply inline-flex min-w-[4.5rem] flex-col justify-center rounded-lg border border-border bg-elevated px-3 py-2.5;
   }
 
   .segmented {

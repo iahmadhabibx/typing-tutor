@@ -33,6 +33,11 @@ export default {
         body: ["var(--font-body)", "Segoe UI", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
+      fontSize: {
+        sm: ["0.925rem", { lineHeight: "1.5" }],
+        base: ["1.0625rem", { lineHeight: "1.65" }],
+        lg: ["1.175rem", { lineHeight: "1.65" }],
+      },
       transitionTimingFunction: {
         snappy: "cubic-bezier(0.2, 0.8, 0.2, 1)",
       },

@@ -35,7 +35,7 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.05 }}
-            className="font-display text-5xl font-extrabold leading-[0.98] text-foreground md:text-6xl lg:text-7xl"
+            className="font-display text-5xl font-extrabold leading-[1.05] text-foreground md:text-6xl lg:text-7xl"
           >
             Finger<span className="text-accent">Forge</span>
           </motion.h1>

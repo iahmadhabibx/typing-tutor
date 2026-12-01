@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { TypingEngine } from "@/engine/TypingEngine";
 import type { EngineConfig, EngineMetrics, EngineState, KeyStatSnapshot } from "@/engine/types";
 import { VirtualKeyboard } from "@/components/keyboard/VirtualKeyboard";
@@ -17,6 +17,8 @@ interface TypingWorkspaceProps {
   showKeyboard?: boolean;
   className?: string;
   autoFocus?: boolean;
+  /** Extra content for the right rail (e.g. lesson mastery actions). */
+  resultsPanel?: ReactNode;
 }
 
 export function TypingWorkspace({
@@ -25,6 +27,7 @@ export function TypingWorkspace({
   showKeyboard = true,
   className,
   autoFocus = true,
+  resultsPanel,
 }: TypingWorkspaceProps) {
   const engineRef = useRef<TypingEngine | null>(null);
   const onCompleteRef = useRef(onComplete);
@@ -120,140 +123,184 @@ export function TypingWorkspace({
   const elapsedSec = Math.floor((state?.metrics.elapsedMs ?? 0) / 1000);
   const showIdleHint = focused && !started && !state?.metrics.finished;
   const showRefocus = !focused && started && !state?.metrics.finished;
+  const finished = Boolean(state?.metrics.finished);
+
+  const metrics = (
+    <>
+      <Metric label="WPM" value={String(state?.metrics.netWpm ?? 0)} />
+      <Metric label="Acc" value={`${state?.metrics.accuracy ?? 100}%`} />
+      <Metric label="Time" value={`${elapsedSec}s`} />
+    </>
+  );
 
   return (
-    <div className={cn("space-y-5", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          <div className="metric-chip">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-              WPM
-            </span>
-            <strong className="font-mono-typing text-lg leading-none text-foreground">
-              {state?.metrics.netWpm ?? 0}
-            </strong>
-          </div>
-          <div className="metric-chip">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-              Acc
-            </span>
-            <strong className="font-mono-typing text-lg leading-none text-foreground">
-              {state?.metrics.accuracy ?? 100}%
-            </strong>
-          </div>
-          <div className="metric-chip">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-              Time
-            </span>
-            <strong className="font-mono-typing text-lg leading-none text-foreground">
-              {elapsedSec}s
-            </strong>
-          </div>
-        </div>
-        <Button variant="secondary" size="sm" onClick={restart}>
-          Restart
-        </Button>
-      </div>
-
-      <div
-        ref={containerRef}
-        tabIndex={0}
-        role="textbox"
-        aria-label="Typing exercise"
-        aria-multiline="true"
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        onClick={() => containerRef.current?.focus()}
-        className={cn(
-          "relative cursor-text rounded-xl border bg-elevated p-5 outline-none transition-shadow duration-150 md:p-7",
-          focused ? "border-accent shadow-ring" : "border-border-strong shadow-soft",
-          !focused && !started && "typing-idle-pulse",
-        )}
-      >
-        {(showIdleHint || showRefocus || !focused) && !state?.metrics.finished && (
-          <div
-            className={cn(
-              "pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center px-4 pt-3",
-              started && focused && "hidden",
-            )}
+    <div
+      className={cn(
+        "grid gap-4 xl:grid-cols-[11rem_minmax(0,1fr)_14rem] xl:items-start xl:gap-5",
+        className,
+      )}
+    >
+      {/* Left rail — live metrics */}
+      <aside className="xl:sticky xl:top-20">
+        <div className="flex flex-wrap items-stretch gap-2 xl:flex-col xl:gap-3">
+          <div className="flex flex-1 flex-wrap gap-2 xl:flex-col xl:gap-3">{metrics}</div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={restart}
+            className="shrink-0 self-start xl:w-full"
           >
-            <span className="rounded-full border border-border bg-background/95 px-3 py-1 text-xs font-semibold text-muted shadow-soft backdrop-blur">
+            Restart
+          </Button>
+        </div>
+      </aside>
+
+      {/* Center — typing + keyboard */}
+      <div className="min-w-0 space-y-4">
+        <div
+          ref={containerRef}
+          tabIndex={0}
+          role="textbox"
+          aria-label="Typing exercise"
+          aria-multiline="true"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onClick={() => containerRef.current?.focus()}
+          className={cn(
+            "relative min-h-[8.5rem] cursor-text rounded-xl border bg-elevated p-5 outline-none transition-shadow duration-150 md:min-h-[10rem] md:p-6",
+            focused ? "border-accent shadow-ring" : "border-border-strong shadow-soft",
+            !focused && !started && "typing-idle-pulse",
+          )}
+        >
+          {!finished && (!focused || showIdleHint || showRefocus) && !(started && focused) && (
+            <p className="mb-3 text-center text-sm font-medium text-muted">
               {showRefocus
                 ? "Click or press a key to continue"
                 : focused
                   ? "Start typing"
                   : "Click here, then start typing"}
-            </span>
-          </div>
-        )}
-
-        <p
-          className={cn(
-            "font-mono-typing text-[1.2rem] leading-[1.85] tracking-wide md:text-[1.45rem]",
-            !focused && !started && "opacity-70",
+            </p>
           )}
-        >
-          {state?.target.split("").map((char, i) => {
-            const status = state.statuses[i];
-            const isCaret = i === state.caretIndex && !state.metrics.finished;
-            return (
-              <span
-                key={i}
-                className={cn(
-                  "relative inline-block min-w-[0.55ch]",
-                  status === "correct" && "text-success",
-                  status === "incorrect" && "rounded-sm bg-danger-soft text-danger",
-                  status === "pending" && "text-muted",
-                  isCaret && "text-foreground",
-                )}
-              >
-                {isCaret && (
-                  <span
-                    aria-hidden
-                    className="caret-blink absolute inset-y-0 left-0 w-[2px] rounded-full bg-accent"
-                  />
-                )}
-                {char === " " ? "\u00A0" : char}
-              </span>
-            );
-          })}
+
+          <p
+            className={cn(
+              "font-mono-typing text-[1.25rem] leading-[2] md:text-[1.5rem]",
+              !focused && !started && "opacity-75",
+            )}
+          >
+            {state?.target.split("").map((char, i) => {
+              const status = state.statuses[i];
+              const isCaret = i === state.caretIndex && !finished;
+              return (
+                <span
+                  key={i}
+                  className={cn(
+                    "relative inline-block min-w-[0.6ch]",
+                    status === "correct" && "text-success",
+                    status === "incorrect" && "rounded-sm bg-danger-soft text-danger",
+                    status === "pending" && "text-foreground/45",
+                    isCaret && "text-foreground",
+                  )}
+                >
+                  {isCaret && (
+                    <span
+                      aria-hidden
+                      className="caret-blink absolute inset-y-0 left-0 w-[2px] rounded-full bg-accent"
+                    />
+                  )}
+                  {char === " " ? "\u00A0" : char}
+                </span>
+              );
+            })}
+          </p>
+        </div>
+
+        <p className="text-center text-sm text-muted md:hidden">
+          Use a physical keyboard for the best experience.
         </p>
+
+        {showKeyboard && (
+          <VirtualKeyboard
+            activeChar={activeChar}
+            pressedKeyId={pressedKeyId}
+            showFingerColors
+            emphasizeHomeRow
+          />
+        )}
       </div>
 
-      <p className="text-center text-sm text-muted md:hidden">
-        Use a physical keyboard for the best experience.
-      </p>
-
-      {showKeyboard && (
-        <VirtualKeyboard
-          activeChar={activeChar}
-          pressedKeyId={pressedKeyId}
-          showFingerColors
-          emphasizeHomeRow
-        />
-      )}
-
-      {state?.metrics.finished && (
-        <div className="rounded-xl border border-accent/40 bg-accent-soft p-5 text-center md:p-6">
-          <h3 className="font-display text-2xl font-bold text-foreground">Exercise complete</h3>
-          <p className="mt-2 text-sm text-muted md:text-base">
-            <span className="font-mono-typing font-semibold text-foreground">
-              {state.metrics.netWpm}
-            </span>{" "}
-            WPM ·{" "}
-            <span className="font-mono-typing font-semibold text-foreground">
-              {state.metrics.accuracy}%
-            </span>{" "}
-            accuracy · {state.metrics.correctAttempts} correct /{" "}
-            {state.metrics.incorrectAttempts} incorrect
-          </p>
-          <div className="mt-4 flex justify-center">
-            <Button variant="secondary" size="sm" onClick={restart}>
-              Try again
-            </Button>
-          </div>
+      {/* Right rail — status / results */}
+      <aside className="xl:sticky xl:top-20">
+        <div
+          className={cn(
+            "rounded-xl border p-4 shadow-soft",
+            finished
+              ? "border-accent/40 bg-accent-soft"
+              : "border-border bg-elevated",
+          )}
+        >
+          {finished && state ? (
+            <div className="space-y-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-accent">
+                Complete
+              </p>
+              <h3 className="font-display text-xl font-bold text-foreground">Nice work</h3>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Net WPM</dt>
+                  <dd className="font-mono-typing font-semibold">{state.metrics.netWpm}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Accuracy</dt>
+                  <dd className="font-mono-typing font-semibold">{state.metrics.accuracy}%</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Correct</dt>
+                  <dd className="font-mono-typing font-semibold">
+                    {state.metrics.correctAttempts}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Incorrect</dt>
+                  <dd className="font-mono-typing font-semibold">
+                    {state.metrics.incorrectAttempts}
+                  </dd>
+                </div>
+              </dl>
+              <Button variant="secondary" size="sm" onClick={restart} className="w-full">
+                Try again
+              </Button>
+              {resultsPanel}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+                Session
+              </p>
+              <p className="text-sm leading-relaxed text-muted">
+                Live stats sit on the left. Keep eyes on the text — the keyboard below shows which
+                finger to use.
+              </p>
+              {resultsPanel && (
+                <div className="border-t border-border pt-3">{resultsPanel}</div>
+              )}
+            </div>
+          )}
         </div>
-      )}
+      </aside>
+    </div>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="metric-chip min-w-[4.75rem] flex-1 xl:w-full xl:min-w-0">
+      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+        {label}
+      </span>
+      <strong className="font-mono-typing text-xl leading-none text-foreground xl:text-2xl">
+        {value}
+      </strong>
     </div>
   );
 }

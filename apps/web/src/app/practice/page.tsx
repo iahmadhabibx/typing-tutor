@@ -45,10 +45,12 @@ export default function PracticePage() {
   }, [useCustom, custom, active]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-4">
       <div>
-        <h1 className="font-display text-4xl font-bold">Practice</h1>
-        <p className="mt-2 text-muted">Free practice modes with full finger guidance.</p>
+        <h1 className="font-display text-2xl font-bold md:text-3xl">Practice</h1>
+        <p className="mt-1 text-sm text-muted md:text-base">
+          Free practice modes with full finger guidance.
+        </p>
       </div>
 
       <div className="segmented" role="tablist" aria-label="Practice mode">

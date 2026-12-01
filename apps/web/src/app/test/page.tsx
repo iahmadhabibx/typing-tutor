@@ -19,10 +19,10 @@ export default function TestPage() {
   const [runId, setRunId] = useState(0);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-4">
       <div>
-        <h1 className="font-display text-4xl font-bold">Typing Test</h1>
-        <p className="mt-2 text-muted">
+        <h1 className="font-display text-2xl font-bold md:text-3xl">Typing Test</h1>
+        <p className="mt-1 text-sm text-muted md:text-base">
           Measure net WPM and accuracy. Technique still matters — watch the finger hints.
         </p>
       </div>
@@ -64,19 +64,34 @@ export default function TestPage() {
             mastered: false,
           });
         }}
+        resultsPanel={
+          result ? (
+            <div className="space-y-2 border-t border-border/60 pt-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+                Results
+              </p>
+              <p className="font-mono-typing text-sm text-foreground">
+                {result.netWpm} net · {result.grossWpm} gross · {result.accuracy}%
+              </p>
+              <Button
+                className="w-full"
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setResult(null);
+                  setRunId((x) => x + 1);
+                }}
+              >
+                New run
+              </Button>
+            </div>
+          ) : (
+            <p className="text-sm text-muted">
+              Pick a duration, then type until the timer ends. Results appear here.
+            </p>
+          )
+        }
       />
-
-      {result && (
-        <div className="rounded-xl border border-border-strong bg-elevated p-5 shadow-soft">
-          <h2 className="font-display text-2xl font-bold">Results</h2>
-          <p className="mt-2 text-lg text-foreground">
-            {result.netWpm} net WPM · {result.grossWpm} gross WPM · {result.accuracy}% accuracy
-          </p>
-          <Button className="mt-4" variant="secondary" onClick={() => setRunId((x) => x + 1)}>
-            Try again
-          </Button>
-        </div>
-      )}
     </div>
   );
 }
