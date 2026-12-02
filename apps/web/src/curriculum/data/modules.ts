@@ -9,6 +9,9 @@ function mastery(minWpm: number, minAttempts?: number): MasteryCriteria {
 }
 
 const HOME_KEYS = ["a", "s", "d", "f", "j", "k", "l", ";"];
+const HOME_KEYS_FULL = ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"];
+const TOP_KEYS = ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"];
+const BOTTOM_KEYS = ["z", "x", "c", "v", "b", "n", "m", ",", ".", "/"];
 
 /* -------------------------------------------------------------------------- */
 /* Level 1 - Home Row Foundations                                             */
@@ -172,28 +175,95 @@ const level1Lessons: LessonDef[] = [
     mastery: mastery(6),
   },
   {
+    id: "l1-gh",
+    level: 1,
+    title: "Meet G and H",
+    objective:
+      "Learn the center home-row keys g and h — the index-finger stretches from f and j.",
+    instructions:
+      "Keep your fingers on a s d f and j k l ;. Reach g with your left index finger from f (one key inward). Reach h with your right index finger from j (one key inward). Do not move your whole hand — only the index finger stretches, then returns to f or j. These two keys are easy to skip in early practice, so drill them carefully.",
+    keysIntroduced: ["g", "h"],
+    tutorial: [
+      {
+        title: "Home anchors first",
+        body: "Rest on A S D F and J K L ;. G and H sit between the hands on the home row — they are short index-finger stretches, not new rows.",
+        activeChar: "f",
+      },
+      {
+        title: "Left index → G",
+        body: "From F, stretch your left index one key inward to G. Keep the other fingers planted. Press G, then return to F.",
+        activeChar: "g",
+      },
+      {
+        title: "Right index → H",
+        body: "From J, stretch your right index one key inward to H. Same rule: only the index moves, then back to J.",
+        activeChar: "h",
+      },
+      {
+        title: "Ready to drill",
+        body: "Next you will practice F↔G and J↔H reaches, then words that use G and H a lot. Slow and accurate beats fast and messy.",
+        activeChar: "j",
+      },
+    ],
+    exercises: [
+      {
+        id: "l1-gh-ex1",
+        mode: "key",
+        title: "G and H reaches",
+        text: "fg fg fg jh jh jh fg jh fg jh gf hj gf hj fghj jhgf fg hj gf jh",
+        keys: ["f", "g", "h", "j"],
+        allowBackspace: true,
+      },
+      {
+        id: "l1-gh-ex2",
+        mode: "key",
+        title: "G H with home anchors",
+        text: "fag hag gag jag half gaff flash glass flags has had glad gash hall",
+        keys: HOME_KEYS_FULL,
+        allowBackspace: true,
+      },
+      {
+        id: "l1-gh-ex3",
+        mode: "word",
+        title: "G and H words",
+        text: "had has hall half glad gash flag flash glass gaff hags jags high high",
+        keys: HOME_KEYS_FULL,
+        allowBackspace: true,
+      },
+    ],
+    mastery: mastery(7),
+  },
+  {
     id: "l1-home-practice",
     level: 1,
     title: "Home Row Practice",
-    objective: "Combine both hands on the home row and type real words with steady accuracy.",
+    objective: "Combine the full home row — including g and h — in real words with steady accuracy.",
     instructions:
-      "Now put both hands together. Use only home row keys to form short words. Alternate hands where you can, and keep your fingers curved over the home row. Remember to use the thumb for the space bar. Watch the screen, trust your fingers and keep errors low.",
-    keysIntroduced: HOME_KEYS,
+      "Now put both hands together on the full home row: a s d f g h j k l ;. Alternate hands where you can, stretch for g and h with the index fingers only, and keep your other fingers curved on home. Use the thumb for the space bar. Watch the screen and keep errors low.",
+    keysIntroduced: HOME_KEYS_FULL,
     exercises: [
       {
         id: "l1-home-practice-ex1",
         mode: "word",
         title: "Home row words",
-        text: "a lad had a flask; a lass has a salad; dad asks all; ask a lad; fall sad",
-        keys: HOME_KEYS,
+        text: "a lad had a flask; a lass has a salad; dad asks all; ask a glad lad; half a glass",
+        keys: HOME_KEYS_FULL,
         allowBackspace: true,
       },
       {
         id: "l1-home-practice-ex2",
         mode: "home-row",
         title: "Mixed home row",
-        text: "all lads ask dads; sad flasks fall; a salad fad; all fall; ask dad; a jak sad",
-        keys: HOME_KEYS,
+        text: "all lads ask dads; sad flasks fall; a salad fad; half glass; flags flash; had a jag",
+        keys: HOME_KEYS_FULL,
+        allowBackspace: true,
+      },
+      {
+        id: "l1-home-practice-ex3",
+        mode: "word",
+        title: "More G and H practice",
+        text: "gh gh hg hg gash flash glass flags halls half glad has had high gaff hags",
+        keys: HOME_KEYS_FULL,
         allowBackspace: true,
       },
     ],
@@ -203,25 +273,25 @@ const level1Lessons: LessonDef[] = [
     id: "l1-both-hands",
     level: 1,
     title: "Both Hands Together",
-    objective: "Build rhythm by alternating smoothly between left and right hands.",
+    objective: "Build rhythm by alternating smoothly between left and right hands on the full home row.",
     instructions:
-      "Type the lines below with an even rhythm, as if tapping a beat. Alternating hands is the heart of fast typing, because one hand can prepare while the other types. Keep a steady pace, never rush, and fix problems by slowing down rather than speeding up.",
-    keysIntroduced: HOME_KEYS,
+      "Type the lines below with an even rhythm, as if tapping a beat. Alternating hands is the heart of fast typing, because one hand can prepare while the other types. Include g and h in the flow. Keep a steady pace, never rush, and fix problems by slowing down rather than speeding up.",
+    keysIntroduced: HOME_KEYS_FULL,
     exercises: [
       {
         id: "l1-both-hands-ex1",
         mode: "home-row",
         title: "Alternating rhythm",
-        text: "ja ks ld ;f ja ks ld ;f fj dk sl a; fj dk sl a; jad ksa lsd",
-        keys: HOME_KEYS,
+        text: "ja ks ld ;f ja ks ld ;f fj dk sl a; fg jh gf hj fad had glad half",
+        keys: HOME_KEYS_FULL,
         allowBackspace: true,
       },
       {
         id: "l1-both-hands-ex2",
         mode: "word",
         title: "Level 1 review",
-        text: "a sad lad; a glad lass; ask dad all; flask sad; salad fall; add all; a lad falls",
-        keys: HOME_KEYS,
+        text: "a sad lad; a glad lass; ask dad all; flask sad; salad fall; half a glass; flags flash",
+        keys: HOME_KEYS_FULL,
         allowBackspace: true,
       },
     ],
@@ -234,6 +304,105 @@ const level1Lessons: LessonDef[] = [
 /* -------------------------------------------------------------------------- */
 
 const level2Lessons: LessonDef[] = [
+  {
+    id: "l2-intro",
+    level: 2,
+    title: "Top Row Finger Map",
+    objective:
+      "Learn which finger owns each top-row key before you start drilling q through p.",
+    instructions:
+      "Stay anchored on the home row. Reach UP with the same finger that owns that column — do not slide your whole hand. Left hand: pinky → q, ring → w, middle → e, index → r and t. Right hand: index → y and u, middle → i, ring → o, pinky → p. After every top-row key, return straight to home (a s d f / j k l ;). Watch the on-screen keyboard colors and say the finger name to yourself as you reach.",
+    keysIntroduced: TOP_KEYS,
+    tutorial: [
+      {
+        title: "Stay on home row",
+        body: "Before reaching up, plant your fingers on A S D F (left) and J K L ; (right). Home row is your base — every top-row reach starts and ends here.",
+        activeChar: "f",
+      },
+      {
+        title: "Left pinky → Q",
+        body: "From A, reach straight up with your left pinky to Q. Keep the other fingers on home. Press Q, then return the pinky to A.",
+        activeChar: "q",
+      },
+      {
+        title: "Left ring → W",
+        body: "From S, reach up with your left ring finger to W. Only that finger moves. Return to S after the key.",
+        activeChar: "w",
+      },
+      {
+        title: "Left middle → E",
+        body: "From D, reach up with your left middle finger to E. This is one of the most common letters — make the path feel natural.",
+        activeChar: "e",
+      },
+      {
+        title: "Left index → R",
+        body: "From F, reach up with your left index to R. Keep your hand still; only the index finger stretches.",
+        activeChar: "r",
+      },
+      {
+        title: "Left index stretch → T",
+        body: "Still with the left index, stretch one more key inward to T. Return to F every time. Do not drag the whole hand.",
+        activeChar: "t",
+      },
+      {
+        title: "Right index → Y",
+        body: "From J, stretch your right index inward/up to Y. Same rule: one finger moves, then back to J.",
+        activeChar: "y",
+      },
+      {
+        title: "Right index → U",
+        body: "From J, reach straight up with your right index to U. Y and U both belong to the right index.",
+        activeChar: "u",
+      },
+      {
+        title: "Right middle → I",
+        body: "From K, reach up with your right middle finger to I. Return to K after each press.",
+        activeChar: "i",
+      },
+      {
+        title: "Right ring → O",
+        body: "From L, reach up with your right ring finger to O. Keep the pinky ready on semicolon.",
+        activeChar: "o",
+      },
+      {
+        title: "Right pinky → P",
+        body: "From semicolon (;), reach up with your right pinky to P. Pinky keys feel weak at first — go slowly and accurately.",
+        activeChar: "p",
+      },
+      {
+        title: "Ready to drill",
+        body: "You now know the full top-row map. Next you will practice left-hand reaches, then right-hand reaches, then both together. Accuracy first — speed comes later.",
+        activeChar: "j",
+      },
+    ],
+    exercises: [
+      {
+        id: "l2-intro-ex1",
+        mode: "key",
+        title: "Map left top keys",
+        text: "aq aq sw sw de de fr fr ft ft aq sw de fr ft qa ws ed rf tf",
+        keys: ["q", "w", "e", "r", "t", "a", "s", "d", "f"],
+        allowBackspace: true,
+      },
+      {
+        id: "l2-intro-ex2",
+        mode: "key",
+        title: "Map right top keys",
+        text: "jy jy ju ju ki ki lo lo ;p ;p jy ju ki lo ;p yj uj ik ol p;",
+        keys: ["y", "u", "i", "o", "p", "j", "k", "l", ";"],
+        allowBackspace: true,
+      },
+      {
+        id: "l2-intro-ex3",
+        mode: "key",
+        title: "Full top-row map",
+        text: "q a w s e d r f t f y j u j i k o l p ; qwer tyui op qwer asdf jkl;",
+        keys: [...TOP_KEYS, ...HOME_KEYS],
+        allowBackspace: true,
+      },
+    ],
+    mastery: mastery(6),
+  },
   {
     id: "l2-left-upper",
     level: 2,
@@ -348,6 +517,105 @@ const level2Lessons: LessonDef[] = [
 /* -------------------------------------------------------------------------- */
 
 const level3Lessons: LessonDef[] = [
+  {
+    id: "l3-intro",
+    level: 3,
+    title: "Bottom Row Finger Map",
+    objective:
+      "Learn which finger owns each bottom-row key before drilling z through slash.",
+    instructions:
+      "Stay on the home row, then curl DOWN — do not scoot your wrists forward. Left hand: pinky → z, ring → x, middle → c, index → v and b. Right hand: index → n and m, middle → comma, ring → period, pinky → slash. Return to home after every reach. Bottom-row keys feel farther away at first; slow, deliberate reaches build accuracy faster than rushing.",
+    keysIntroduced: BOTTOM_KEYS,
+    tutorial: [
+      {
+        title: "Stay on home row",
+        body: "Keep fingers on A S D F and J K L ;. Bottom-row keys are reached by curling down — never by sliding your wrists forward on the desk.",
+        activeChar: "j",
+      },
+      {
+        title: "Left pinky → Z",
+        body: "From A, curl your left pinky down to Z. Press lightly, then spring back to A. Pinky keys feel awkward at first — go slow.",
+        activeChar: "z",
+      },
+      {
+        title: "Left ring → X",
+        body: "From S, curl your left ring finger down to X. Keep the rest of the hand quiet on home.",
+        activeChar: "x",
+      },
+      {
+        title: "Left middle → C",
+        body: "From D, curl your left middle finger down to C. Return to D after every press.",
+        activeChar: "c",
+      },
+      {
+        title: "Left index → V",
+        body: "From F, curl your left index down to V. Only the index moves.",
+        activeChar: "v",
+      },
+      {
+        title: "Left index stretch → B",
+        body: "Still with the left index, stretch inward to B. This is a longer reach — stay accurate, then return to F.",
+        activeChar: "b",
+      },
+      {
+        title: "Right index → N",
+        body: "From J, curl your right index down to N. N and M both belong to the right index.",
+        activeChar: "n",
+      },
+      {
+        title: "Right index → M",
+        body: "From J, curl slightly differently to reach M. Press M, then return to J.",
+        activeChar: "m",
+      },
+      {
+        title: "Right middle → comma",
+        body: "From K, curl your right middle finger down to the comma key. Useful in almost every sentence.",
+        activeChar: ",",
+      },
+      {
+        title: "Right ring → period",
+        body: "From L, curl your right ring finger down to the period. Return to L after each press.",
+        activeChar: ".",
+      },
+      {
+        title: "Right pinky → slash",
+        body: "From semicolon (;), curl your right pinky down to slash (/). Take it slowly — pinky accuracy matters more than speed.",
+        activeChar: "/",
+      },
+      {
+        title: "Ready to drill",
+        body: "You now know the bottom-row map. Next you will practice left-hand reaches, then right-hand reaches, then mix all three letter rows.",
+        activeChar: "f",
+      },
+    ],
+    exercises: [
+      {
+        id: "l3-intro-ex1",
+        mode: "key",
+        title: "Map left bottom keys",
+        text: "az az sx sx dc dc fv fv fb fb az sx dc fv fb za xs cd vf bf",
+        keys: ["z", "x", "c", "v", "b", "a", "s", "d", "f"],
+        allowBackspace: true,
+      },
+      {
+        id: "l3-intro-ex2",
+        mode: "key",
+        title: "Map right bottom keys",
+        text: "jn jn jm jm k, k, l. l. ;/ ;/ jn jm k, l. ;/ nj mj ,k .l /;",
+        keys: ["n", "m", ",", ".", "/", "j", "k", "l", ";"],
+        allowBackspace: true,
+      },
+      {
+        id: "l3-intro-ex3",
+        mode: "key",
+        title: "Full bottom-row map",
+        text: "z a x s c d v f b f n j m j , k . l / ; zxcv bnm, ./ asdf jkl;",
+        keys: [...BOTTOM_KEYS, ...HOME_KEYS],
+        allowBackspace: true,
+      },
+    ],
+    mastery: mastery(8),
+  },
   {
     id: "l3-left-lower",
     level: 3,
@@ -1201,7 +1469,7 @@ export const MODULES: ModuleDef[] = [
     level: 2,
     title: "Upper Row",
     description:
-      "Reach up from the home row to master q, w, e, r, t, y, u, i, o and p, then use them in real words.",
+      "Start with a finger map, then reach up from home to master q, w, e, r, t, y, u, i, o and p.",
     lessons: level2Lessons,
   },
   {
@@ -1209,7 +1477,7 @@ export const MODULES: ModuleDef[] = [
     level: 3,
     title: "Lower Row",
     description:
-      "Learn the bottom row keys and combine all three letter rows into smooth, accurate typing.",
+      "Learn the bottom-row finger map, then drill z through slash and combine all three letter rows.",
     lessons: level3Lessons,
   },
   {
@@ -1261,12 +1529,15 @@ export const LESSON_ORDER: string[] = [
   "l1-home-row",
   "l1-left-home",
   "l1-right-home",
+  "l1-gh",
   "l1-home-practice",
   "l1-both-hands",
+  "l2-intro",
   "l2-left-upper",
   "l2-right-upper",
   "l2-home-upper",
   "l2-common-words",
+  "l3-intro",
   "l3-left-lower",
   "l3-right-lower",
   "l3-all-rows",

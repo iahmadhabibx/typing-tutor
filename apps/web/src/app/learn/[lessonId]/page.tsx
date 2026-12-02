@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getLesson, getNextLessonId } from "@/curriculum";
 import { generateExerciseText } from "@/curriculum/generator";
 import { TypingWorkspace } from "@/components/typing/TypingWorkspace";
+import { FingerMapTutorial } from "@/components/learn/FingerMapTutorial";
 import { Button } from "@/components/ui/Button";
 import { evaluateMastery, persistAttempt } from "@/progress/mastery";
+import { getGuestLessonProgress } from "@/lib/guestProgress";
+import { api, getAccessToken } from "@/lib/api";
 import type { EngineMetrics } from "@/engine/types";
 
 export default function LessonPage() {
@@ -18,12 +21,42 @@ export default function LessonPage() {
   const [lastMetrics, setLastMetrics] = useState<EngineMetrics | null>(null);
   const [mastered, setMastered] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [priorAttempts, setPriorAttempts] = useState(0);
+  const [tutorialDone, setTutorialDone] = useState(false);
 
   const exercise = lesson?.exercises[exerciseIndex];
   const target = useMemo(
     () => (exercise ? generateExerciseText(exercise) : ""),
     [exercise],
   );
+
+  useEffect(() => {
+    setTutorialDone(false);
+    setExerciseIndex(0);
+    setLastMetrics(null);
+    setMastered(false);
+  }, [lesson?.id]);
+
+  useEffect(() => {
+    async function loadAttempts() {
+      if (!lesson) return;
+      if (getAccessToken()) {
+        try {
+          const data = await api.get<{
+            lessons: Array<{ lesson_id: string; attempts: number }>;
+          }>("/api/progress");
+          const row = data.lessons.find((p) => p.lesson_id === lesson.id);
+          setPriorAttempts(row?.attempts ?? 0);
+          return;
+        } catch {
+          /* guest fallback */
+        }
+      }
+      const guest = await getGuestLessonProgress(lesson.id);
+      setPriorAttempts(guest?.attempts ?? 0);
+    }
+    void loadAttempts();
+  }, [lesson]);
 
   if (!lesson || !exercise) {
     return (
@@ -36,7 +69,24 @@ export default function LessonPage() {
     );
   }
 
+  const showTutorial = Boolean(lesson.tutorial?.length) && !tutorialDone;
+
+  if (showTutorial && lesson.tutorial) {
+    return (
+      <FingerMapTutorial
+        levelLabel={`Level ${lesson.level} · Tutorial`}
+        title={lesson.title}
+        subtitle={lesson.objective}
+        steps={lesson.tutorial}
+        onComplete={() => setTutorialDone(true)}
+      />
+    );
+  }
+
   const nextId = getNextLessonId(lesson.id);
+  const keysLabel = lesson.keysIntroduced?.length
+    ? lesson.keysIntroduced.join(" ")
+    : null;
 
   return (
     <div className="mx-auto max-w-7xl space-y-4">
@@ -49,10 +99,25 @@ export default function LessonPage() {
             {lesson.title}
           </h1>
           <p className="text-sm text-muted md:text-base">{lesson.objective}</p>
+          {keysLabel && (
+            <p className="font-mono-typing text-sm text-foreground/80">
+              Keys: {keysLabel}
+            </p>
+          )}
         </div>
-        <p className="text-xs font-medium text-muted">
-          Mastery {lesson.mastery.minAccuracy}% · {lesson.mastery.minWpm}+ WPM
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {lesson.tutorial?.length ? (
+            <Button variant="ghost" size="sm" onClick={() => setTutorialDone(false)}>
+              Replay tutorial
+            </Button>
+          ) : null}
+          <p className="text-xs font-medium text-muted">
+            Mastery {lesson.mastery.minAccuracy}% · {lesson.mastery.minWpm}+ WPM
+            {lesson.mastery.minAttempts && lesson.mastery.minAttempts > 1
+              ? ` · ${lesson.mastery.minAttempts} solid runs`
+              : ""}
+          </p>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -91,8 +156,9 @@ export default function LessonPage() {
         }}
         onComplete={async ({ metrics, keyStats }) => {
           setLastMetrics(metrics);
-          const didMaster = evaluateMastery(lesson.id, metrics, 0);
+          const didMaster = evaluateMastery(lesson.id, metrics, priorAttempts);
           setMastered(didMaster);
+          setPriorAttempts((n) => n + 1);
           setSaving(true);
           try {
             await persistAttempt({
@@ -119,7 +185,10 @@ export default function LessonPage() {
                 <p className={`text-sm ${mastered ? "text-success" : "text-warning"}`}>
                   {mastered
                     ? "Mastery met — next lesson unlocked."
-                    : "Keep going for mastery."}
+                    : lesson.mastery.minAttempts &&
+                        priorAttempts < lesson.mastery.minAttempts
+                      ? `Need ${lesson.mastery.minAttempts} solid runs (${priorAttempts}/${lesson.mastery.minAttempts}). Keep going.`
+                      : "Keep going for mastery."}
                 </p>
                 {saving && <p className="text-xs text-muted">Saving…</p>}
               </div>
@@ -147,7 +216,8 @@ export default function LessonPage() {
               </p>
               <p className="text-sm text-muted">
                 Hit {lesson.mastery.minAccuracy}% accuracy and {lesson.mastery.minWpm}+ WPM to
-                unlock the next lesson.
+                unlock the next lesson
+                {keysLabel ? ` and move beyond ${keysLabel.split(" ").slice(0, 4).join(" ")}…` : "."}
               </p>
               <Link href="/learn" className="inline-block">
                 <Button variant="ghost" size="sm">

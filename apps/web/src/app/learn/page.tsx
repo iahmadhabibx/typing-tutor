@@ -63,6 +63,7 @@ export default function LearnPage() {
               {mod.lessons.map((lesson) => {
                 const st = statusMap[lesson.id]?.status ?? (lesson.id === "l1-intro" ? "available" : "locked");
                 const locked = st === "locked";
+                const keys = lesson.keysIntroduced?.join(" ");
                 return (
                   <Link
                     key={lesson.id}
@@ -91,6 +92,11 @@ export default function LearnPage() {
                       </span>
                     </div>
                     <p className="mt-2 line-clamp-2 text-sm text-muted">{lesson.objective}</p>
+                    {keys && (
+                      <p className="mt-2 font-mono-typing text-xs text-foreground/70">
+                        {keys}
+                      </p>
+                    )}
                   </Link>
                 );
               })}

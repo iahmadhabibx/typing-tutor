@@ -19,6 +19,13 @@ export interface ExerciseDef {
   allowBackspace?: boolean;
 }
 
+export interface TutorialStepDef {
+  title: string;
+  body: string;
+  /** Character highlighted on the virtual keyboard */
+  activeChar: string;
+}
+
 export interface LessonDef {
   id: string;
   level: number;
@@ -26,6 +33,8 @@ export interface LessonDef {
   objective: string;
   instructions: string;
   keysIntroduced?: string[];
+  /** If set, shown as an interactive finger-map tutorial before drills */
+  tutorial?: TutorialStepDef[];
   exercises: ExerciseDef[];
   mastery: MasteryCriteria;
 }

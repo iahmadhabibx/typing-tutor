@@ -15,14 +15,17 @@ LESSON_ORDER: list[str] = [
     "l1-home-row",
     "l1-left-home",
     "l1-right-home",
+    "l1-gh",
     "l1-home-practice",
     "l1-both-hands",
     # Level 2
+    "l2-intro",
     "l2-left-upper",
     "l2-right-upper",
     "l2-home-upper",
     "l2-common-words",
     # Level 3
+    "l3-intro",
     "l3-left-lower",
     "l3-right-lower",
     "l3-all-rows",

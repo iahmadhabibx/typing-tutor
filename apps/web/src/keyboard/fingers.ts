@@ -37,7 +37,7 @@ export const FINGER_COLOR_VARS: Record<FingerId, string> = {
   "right-pinky": "var(--finger-rp)",
 };
 
-const HOME_ROW = new Set(["a", "s", "d", "f", "j", "k", "l", ";", " "]);
+const HOME_ROW = new Set(["a", "s", "d", "f", "g", "h", "j", "k", "l", ";", " "]);
 
 /** Normalized lowercase / symbol key → finger for US QWERTY */
 export const QWERTY_FINGER_MAP: Record<string, FingerId> = {
@@ -215,8 +215,8 @@ export const QWERTY_LAYOUT: KeyboardRow[] = [
       { id: "s", label: "S", finger: "left-ring", home: true },
       { id: "d", label: "D", finger: "left-middle", home: true },
       { id: "f", label: "F", finger: "left-index", home: true },
-      { id: "g", label: "G", finger: "left-index" },
-      { id: "h", label: "H", finger: "right-index" },
+      { id: "g", label: "G", finger: "left-index", home: true },
+      { id: "h", label: "H", finger: "right-index", home: true },
       { id: "j", label: "J", finger: "right-index", home: true },
       { id: "k", label: "K", finger: "right-middle", home: true },
       { id: "l", label: "L", finger: "right-ring", home: true },

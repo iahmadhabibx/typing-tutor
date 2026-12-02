@@ -2,7 +2,13 @@ import { LESSON_ORDER, MODULES } from "./data/modules";
 import type { LessonDef, ModuleDef } from "./types";
 
 export { MODULES, LESSON_ORDER };
-export type { ExerciseDef, LessonDef, MasteryCriteria, ModuleDef } from "./types";
+export type {
+  ExerciseDef,
+  LessonDef,
+  MasteryCriteria,
+  ModuleDef,
+  TutorialStepDef,
+} from "./types";
 
 const LESSON_MAP: Map<string, LessonDef> = new Map(
   MODULES.flatMap((m) => m.lessons).map((l) => [l.id, l] as const),

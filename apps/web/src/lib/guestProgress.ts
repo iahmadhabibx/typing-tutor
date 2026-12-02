@@ -1,5 +1,6 @@
 import { openDB } from "idb";
-import { LESSON_ORDER } from "@/curriculum";
+import { LESSON_ORDER, getLesson } from "@/curriculum";
+import { meetsMastery } from "@/curriculum/generator";
 import { api, getAccessToken } from "@/lib/api";
 
 export interface GuestLessonProgress {
@@ -46,28 +47,93 @@ async function db() {
   });
 }
 
+function emptyRow(lesson_id: string, status: GuestLessonProgress["status"]): GuestLessonProgress {
+  return {
+    lesson_id,
+    status,
+    best_accuracy: 0,
+    best_wpm: 0,
+    attempts: 0,
+    completed_at: null,
+  };
+}
+
+/** Ensure every curriculum lesson has a progress row and repair unlock chain. */
 export async function ensureGuestProgress(): Promise<GuestLessonProgress[]> {
   const database = await db();
-  const existing = await database.getAll("progress");
-  if (existing.length === 0) {
-    const rows: GuestLessonProgress[] = LESSON_ORDER.map((lesson_id, i) => ({
-      lesson_id,
-      status: i === 0 ? "available" : "locked",
-      best_accuracy: 0,
-      best_wpm: 0,
-      attempts: 0,
-      completed_at: null,
-    }));
+  const existing = (await database.getAll("progress")) as GuestLessonProgress[];
+  const byId = new Map(existing.map((row) => [row.lesson_id, row]));
+
+  let changed = false;
+  const rows: GuestLessonProgress[] = LESSON_ORDER.map((lesson_id, i) => {
+    const current = byId.get(lesson_id);
+    if (current) return current;
+    changed = true;
+    return emptyRow(lesson_id, i === 0 ? "available" : "locked");
+  });
+
+  // Retroactively complete lessons that already meet mastery (fixes stuck Level 1 → 2 unlocks).
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (row.status === "completed") continue;
+    const lesson = getLesson(row.lesson_id);
+    if (!lesson || row.attempts === 0) continue;
+    if (
+      meetsMastery(row.best_accuracy, row.best_wpm, row.attempts, lesson.mastery)
+    ) {
+      rows[i] = {
+        ...row,
+        status: "completed",
+        completed_at: row.completed_at ?? new Date().toISOString(),
+      };
+      changed = true;
+    }
+  }
+
+  // If a lesson is completed, its next lesson must be available (repairs stuck unlocks).
+  for (let i = 0; i < rows.length - 1; i++) {
+    if (rows[i].status === "completed" && rows[i + 1].status === "locked") {
+      rows[i + 1] = { ...rows[i + 1], status: "available" };
+      changed = true;
+    }
+  }
+
+  // New lessons inserted mid-curriculum: open gaps behind the farthest unlocked lesson.
+  let farthestOpen = -1;
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i].status !== "locked") farthestOpen = i;
+  }
+  for (let i = 0; i < farthestOpen; i++) {
+    if (rows[i].status === "locked") {
+      rows[i] = { ...rows[i], status: "available" };
+      changed = true;
+    }
+  }
+
+  // First lesson should never stay locked.
+  if (rows[0] && rows[0].status === "locked") {
+    rows[0] = { ...rows[0], status: "available" };
+    changed = true;
+  }
+
+  if (changed) {
     const tx = database.transaction("progress", "readwrite");
     for (const row of rows) await tx.store.put(row);
     await tx.done;
-    return rows;
   }
-  return existing as GuestLessonProgress[];
+
+  return rows;
 }
 
 export async function getGuestProgress(): Promise<GuestLessonProgress[]> {
   return ensureGuestProgress();
+}
+
+export async function getGuestLessonProgress(
+  lessonId: string,
+): Promise<GuestLessonProgress | undefined> {
+  const rows = await ensureGuestProgress();
+  return rows.find((row) => row.lesson_id === lessonId);
 }
 
 export async function recordGuestAttempt(
@@ -76,7 +142,10 @@ export async function recordGuestAttempt(
 ): Promise<void> {
   const database = await db();
   await database.add("attempts", attempt);
-  const progress = (await database.get("progress", attempt.lesson_id)) as GuestLessonProgress | undefined;
+  const progress = (await database.get(
+    "progress",
+    attempt.lesson_id,
+  )) as GuestLessonProgress | undefined;
   if (!progress) return;
   progress.attempts += 1;
   progress.best_accuracy = Math.max(progress.best_accuracy, attempt.accuracy);
@@ -85,7 +154,9 @@ export async function recordGuestAttempt(
     progress.status = "completed";
     progress.completed_at = new Date().toISOString();
     if (nextLessonId) {
-      const next = (await database.get("progress", nextLessonId)) as GuestLessonProgress | undefined;
+      const next = (await database.get("progress", nextLessonId)) as
+        | GuestLessonProgress
+        | undefined;
       if (next && next.status === "locked") {
         next.status = "available";
         await database.put("progress", next);

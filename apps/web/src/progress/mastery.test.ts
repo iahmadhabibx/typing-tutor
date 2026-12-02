@@ -30,6 +30,16 @@ describe("learning progression", () => {
 
   it("unlocks next lesson id in order", () => {
     assert.equal(getNextLessonId("l1-intro"), "l1-keyboard");
+    assert.equal(getNextLessonId("l1-right-home"), "l1-gh");
+    assert.equal(getNextLessonId("l1-both-hands"), "l2-intro");
+    assert.equal(getNextLessonId("l2-intro"), "l2-left-upper");
+    assert.equal(getNextLessonId("l2-common-words"), "l3-intro");
+    assert.equal(getNextLessonId("l3-intro"), "l3-left-lower");
     assert.equal(getNextLessonId(LESSON_ORDER[LESSON_ORDER.length - 1]), undefined);
+  });
+
+  it("requires multiple attempts when mastery asks for them", () => {
+    assert.equal(meetsMastery(98, 20, 1, { minAccuracy: 94, minWpm: 8, minAttempts: 2 }), false);
+    assert.equal(meetsMastery(98, 20, 2, { minAccuracy: 94, minWpm: 8, minAttempts: 2 }), true);
   });
 });
