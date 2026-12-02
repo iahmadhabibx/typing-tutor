@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   title: "FingerForge — Touch Typing Tutor",
   description:
     "Learn touch typing with all ten fingers. Structured lessons, real-time finger guidance, and accuracy-first practice.",
+  applicationName: "FingerForge",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
